@@ -1,0 +1,61 @@
+{% extends 'portal/base.html' %}
+{% block title %}Shortlisted Candidates{% endblock %}
+{% block content %}
+<a href="{% url 'recruiter_home' %}" class="text-decoration-none">&larr; Back to my drives</a>
+<div class="card shadow-sm my-3">
+  <div class="card-body">
+    <h4 class="mb-1">{{ drive.title }}</h4>
+    <div class="text-muted small">{{ recruiter.company_name }} &middot; CGPA &ge; {{ drive.min_cgpa }} &middot; {{ drive.eligible_branches }}</div>
+    {% if drive.required_skills %}<div class="text-muted small">Required skills: {{ drive.required_skills }}</div>{% endif %}
+    {% if drive.blind_mode %}
+      <div class="alert alert-info py-2 mt-3 mb-0">Blind shortlisting is ON: names, roll numbers and resumes stay hidden until a candidate reaches the interview stage. Decide on skills, CGPA and match score.</div>
+    {% endif %}
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-1">Shortlisted candidates ({{ rows|length }})</h5>
+    <p class="text-muted small">Ranked by resume-to-job match score, best first.</p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Candidate</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>Match</th><th>Skills</th><th>Status</th><th>Resume</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+          {% with c=row.app %}
+          <tr>
+            <td>{{ row.name }}{% if row.roll %}<div class="small text-muted">{{ row.roll }}</div>{% endif %}</td>
+            <td>{{ c.student.branch }}</td>
+            <td>{{ c.student.cgpa }}</td>
+            <td>{{ c.student.backlogs }}</td>
+            <td>
+              {% if c.match_score is not None %}<strong>{{ c.match_score|floatformat:0 }}%</strong>{% else %}-{% endif %}
+              {% if row.match.missing %}<div class="small text-muted">Missing: {{ row.match.missing|join:", " }}</div>{% endif %}
+            </td>
+            <td class="small">{{ c.student.skills }}</td>
+            <td>{% include 'portal/_status_badge.html' with status=c.status label=c.get_status_display %}</td>
+                        <td>{% if row.resume_url %}<a href="{{ row.resume_url }}" target="_blank">View</a>{% elif row.blind %}<span class="text-muted small">Hidden</span>{% else %}<span class="text-muted small">None</span>{% endif %}</td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="8" class="text-muted">No candidates have been shortlisted for this drive yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="card shadow-sm mt-4">
+  <div class="card-body">
+    <h5 class="mb-3">Interview slots</h5>
+    {% for slot in slots %}
+      <div class="border-bottom py-2">
+        <strong>{{ slot.interview.start_time|date:"D, d M Y, H:i" }} - {{ slot.interview.end_time|time:"H:i" }}</strong>
+        {% if slot.interview.venue %}<span class="text-muted"> &middot; {{ slot.interview.venue }}</span>{% endif %}
+        <div class="small">{% if slot.names %}{{ slot.names|join:", " }}{% else %}<span class="text-muted">No candidates assigned yet</span>{% endif %}</div>
+      </div>
+    {% empty %}
+      <div class="text-muted">The placement office has not scheduled any interview slots yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

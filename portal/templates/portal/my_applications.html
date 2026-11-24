@@ -1,0 +1,30 @@
+{% extends 'portal/base.html' %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<h4 class="mb-3">My Applications</h4>
+{% for app in applications %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+          <h5 class="mb-0">{{ app.drive.recruiter.company_name }}</h5>
+          <div class="text-muted">{{ app.drive.title }} &middot; applied {{ app.applied_at|date:"d M Y, H:i" }}</div>
+        </div>
+        <div>{% include 'portal/_status_badge.html' with status=app.status label=app.get_status_display %}</div>
+      </div>
+      <div class="small text-muted mt-3">
+        Funnel: Applied &rarr; Shortlisted &rarr; Interviewed &rarr; Offered
+        {% if app.status == 'rejected' %}<span class="text-danger fw-bold"> (Rejected)</span>{% endif %}
+      </div>
+            {% for iv in app.interviews.all %}
+        <div class="alert alert-success py-2 mt-3 mb-0">
+          <strong>Interview scheduled:</strong>
+          {{ iv.start_time|date:"D, d M Y" }}, {{ iv.start_time|time:"H:i" }} - {{ iv.end_time|time:"H:i" }}{% if iv.venue %} &middot; {{ iv.venue }}{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% empty %}
+  <div class="alert alert-info">You have not applied to any drive yet. Go to <a href="{% url 'student_dashboard' %}">Drives</a>.</div>
+{% endfor %}
+{% endblock %}

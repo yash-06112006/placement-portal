@@ -1,0 +1,71 @@
+{% extends 'portal/base.html' %}
+{% block title %}Manage Drive{% endblock %}
+{% block content %}
+<a href="{% url 'officer_dashboard' %}" class="text-decoration-none">&larr; Back to dashboard</a>
+<div class="card shadow-sm my-3">
+  <div class="card-body">
+    <h4 class="mb-1">{{ drive.recruiter.company_name }} &middot; {{ drive.title }}</h4>
+    <div class="text-muted small">CGPA &ge; {{ drive.min_cgpa }} &middot; Branches: {{ drive.eligible_branches }} &middot; Max backlogs: {{ drive.max_backlogs }}</div>
+    {% if drive.required_skills %}<div class="text-muted small">Required skills: {{ drive.required_skills }}</div>{% endif %}
+        <form method="post" action="{% url 'toggle_blind' drive.id %}" class="d-flex align-items-center gap-2 mt-3 mb-0">
+      {% csrf_token %}
+      <span class="small">Blind shortlisting:
+        {% if drive.blind_mode %}<span class="badge bg-success">ON</span>{% else %}<span class="badge bg-secondary">OFF</span>{% endif %}
+      </span>
+      <button class="btn btn-outline-secondary btn-sm" type="submit">{% if drive.blind_mode %}Turn off{% else %}Turn on{% endif %}</button>
+      <span class="small text-muted">When ON, the recruiter sees shortlisted candidates without names, roll numbers or resumes until the interview stage.</span>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="mb-1">Applicants ({{ rows|length }})</h5>
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'officer_interviews' drive.id %}">Interview slots</a>
+    </div>
+    <p class="text-muted small">Ranked by resume-to-job match score, best first.</p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Student</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>Match</th><th>Applied</th><th>Status</th><th>Move to</th></tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+          {% with a=row.app %}
+          <tr>
+            <td>{{ a.student.full_name }}<div class="small text-muted">{{ a.student.roll_no }}</div></td>
+            <td>{{ a.student.branch }}</td>
+            <td>{{ a.student.cgpa }}</td>
+            <td>{{ a.student.backlogs }}</td>
+            <td>
+              {% if a.match_score is not None %}<strong>{{ a.match_score|floatformat:0 }}%</strong>{% else %}-{% endif %}
+              {% if row.match.missing %}<div class="small text-muted">Missing: {{ row.match.missing|join:", " }}</div>{% endif %}
+            </td>
+            <td class="small">{{ a.applied_at|date:"d M, H:i" }}</td>
+            <td>{% include 'portal/_status_badge.html' with status=a.status label=a.get_status_display %}</td>
+            <td>
+              {% if row.options %}
+                <form method="post" action="{% url 'change_status' a.id %}" class="d-flex flex-wrap gap-2 m-0">
+                  {% csrf_token %}
+                  <select name="status" class="form-select form-select-sm w-auto">
+                    {% for value, label in row.options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                  </select>
+                  <input type="text" name="reason" class="form-control form-control-sm w-auto" placeholder="Reason (needed to reject)">
+                  <button class="btn btn-primary btn-sm" type="submit">Update</button>
+                </form>
+              {% else %}
+                <span class="text-muted small">Final</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="8" class="text-muted">No applications yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

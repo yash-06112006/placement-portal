@@ -1,0 +1,29 @@
+{% extends 'portal/base.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<h4 class="mb-3">Audit Log</h4>
+<p class="text-muted">Every drive publication and status change is recorded here: who did it, when, and why.</p>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Change</th><th>Reason</th></tr></thead>
+        <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="small text-nowrap">{{ log.timestamp|date:"d M Y, H:i" }}</td>
+            <td>{{ log.actor.username|default:"system" }}</td>
+            <td>{{ log.action }}</td>
+            <td class="small">{{ log.target }}</td>
+            <td class="small">{% if log.old_value %}{{ log.old_value }} &rarr; {% endif %}{{ log.new_value }}</td>
+            <td class="small">{{ log.reason }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-muted">Nothing recorded yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

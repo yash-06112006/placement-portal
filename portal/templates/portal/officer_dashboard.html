@@ -1,0 +1,51 @@
+{% extends 'portal/base.html' %}
+{% block title %}Placement Office Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-3">Placement Office Dashboard</h4>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body"><div class="fs-3 fw-bold">{{ stats.students }}</div><div class="small text-muted">Students</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body"><div class="fs-3 fw-bold">{{ stats.published }}</div><div class="small text-muted">Published drives</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body"><div class="fs-3 fw-bold">{{ stats.applications }}</div><div class="small text-muted">Applications</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body"><div class="fs-3 fw-bold">{{ stats.offers }}</div><div class="small text-muted">Offers</div></div></div></div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">Drives</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Company</th><th>Role</th><th>Criteria</th><th>Status</th>
+              <th class="text-center">Eligible</th><th class="text-center">Applicants</th>
+              <th class="text-center">Shortlisted</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for d in drives %}
+          <tr>
+            <td>{{ d.recruiter.company_name }}</td>
+            <td>{{ d.title }}</td>
+            <td class="small text-muted">CGPA &ge; {{ d.min_cgpa }}<br>{{ d.eligible_branches }}<br>Max backlogs {{ d.max_backlogs }}</td>
+            <td>{% if d.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}</td>
+            <td class="text-center">{% if d.is_published %}{{ d.eligible_count }}{% else %}-{% endif %}</td>
+            <td class="text-center">{{ d.applicant_count }}</td>
+            <td class="text-center">{{ d.shortlisted_count }}</td>
+            <td class="text-end">
+              {% if d.is_published %}
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'officer_drive' d.id %}">Manage</a>
+              {% else %}
+                <form method="post" action="{% url 'officer_publish' d.id %}" class="m-0">
+                  {% csrf_token %}
+                  <button class="btn btn-primary btn-sm" type="submit">Publish</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-muted">No drives yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

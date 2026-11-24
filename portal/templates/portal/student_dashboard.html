@@ -1,0 +1,95 @@
+{% extends 'portal/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h4 class="mb-1">{{ student.full_name }}</h4>
+    <div class="text-muted mb-3">{{ student.roll_no }} &middot; {{ student.get_branch_display }}</div>
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3"><div class="fs-4 fw-bold">{{ student.cgpa }}</div><div class="small text-muted">CGPA</div></div>
+      <div class="col-6 col-md-3"><div class="fs-4 fw-bold">{{ student.backlogs }}</div><div class="small text-muted">Backlogs</div></div>
+      <div class="col-6 col-md-3"><div class="fs-4 fw-bold">{{ eligible_count }} / {{ total_drives }}</div><div class="small text-muted">Eligible drives</div></div>
+      <div class="col-6 col-md-3"><div class="fs-4 fw-bold">{{ applied_count }}</div><div class="small text-muted">Applications</div></div>
+    </div>
+  </div>
+</div>
+
+{% if hints %}
+<div class="card shadow-sm mb-4 border-info">
+  <div class="card-body">
+    <h5 class="mb-1">What if...?</h5>
+    <p class="text-muted small">Changes that would make you eligible for more open drives. Each tip is calculated on its own with the same rules used for eligibility.</p>
+    <ul class="mb-0">
+      {% for hint in hints %}
+        <li class="mb-1"><strong>{{ hint.text }}</strong>
+          <div class="small text-muted">{{ hint.drives|join:", " }}</div></li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+<h5 class="mb-3">Placement Drives</h5>
+{% for row in rows %}
+  {% with d=row.drive %}
+  <div class="card shadow-sm mb-3 {% if row.eligible is False %}border-danger-subtle{% endif %}">
+    <div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+          <h5 class="mb-0">{{ d.recruiter.company_name }}</h5>
+          <div class="text-muted">{{ d.title }}{% if d.ctc_lpa %} &middot; {{ d.ctc_lpa }} LPA{% endif %}</div>
+        </div>
+        <div class="text-end">
+          {% if row.application %}
+            {% include 'portal/_status_badge.html' with status=row.application.status label=row.application.get_status_display %}
+          {% elif row.eligible is None %}
+            <span class="badge bg-warning text-dark">Not checked yet</span>
+          {% elif row.eligible %}
+            <span class="badge bg-success">Eligible</span>
+          {% else %}
+            <span class="badge bg-danger">Not eligible</span>
+          {% endif %}
+          {% if d.deadline %}<div class="small text-muted mt-1">Deadline: {{ d.deadline|date:"d M Y" }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="small text-muted mt-2">
+        Needs: CGPA &ge; {{ d.min_cgpa }} &middot; Branches: {{ d.eligible_branches }} &middot; Max backlogs: {{ d.max_backlogs }}
+      </div>
+      {% if d.required_skills %}<div class="small text-muted">Skills: {{ d.required_skills }}</div>{% endif %}
+            {% if d.required_skills %}
+        <div class="small mt-2">
+          <span class="fw-semibold">Your skill match: {{ row.match.score|floatformat:0 }}%</span>
+          {% if row.match.missing %}
+            <span class="text-muted">&middot; Missing skills: {{ row.match.missing|join:", " }}</span>
+          {% else %}
+            <span class="text-success">&middot; You have all the required skills</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if row.eligible is False %}
+        <div class="alert alert-danger py-2 mt-3 mb-0">
+          <strong>Why you are not eligible:</strong>
+          <ul class="mb-0">
+            {% for reason in row.reasons %}<li>{{ reason }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% elif row.eligible and not row.application %}
+        <div class="mt-3">
+          {% if row.closed %}
+            <button class="btn btn-secondary btn-sm" disabled>Deadline passed</button>
+          {% else %}
+            <form method="post" action="{% url 'apply' d.id %}">
+              {% csrf_token %}
+              <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endwith %}
+{% empty %}
+  <div class="alert alert-info">No drives have been published yet. Please check back later.</div>
+{% endfor %}
+{% endblock %}

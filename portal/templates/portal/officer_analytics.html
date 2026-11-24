@@ -1,0 +1,100 @@
+{% extends 'portal/base.html' %}
+{% block title %}Placement Analytics{% endblock %}
+{% block content %}
+<h4 class="mb-3">Placement Analytics</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="fs-3 fw-bold">{{ head.rate }}%</div><div class="small text-muted">Placement rate</div>
+    <div class="small text-muted">{{ head.placed }} of {{ head.total_students }} students</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="fs-3 fw-bold">{{ head.offers }}</div><div class="small text-muted">Offers made</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="fs-3 fw-bold">{% if head.avg_package is not None %}{{ head.avg_package }}{% else %}-{% endif %}</div>
+    <div class="small text-muted">Average package (LPA)</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="fs-3 fw-bold">{% if head.top_package is not None %}{{ head.top_package }}{% else %}-{% endif %}</div>
+    <div class="small text-muted">Highest package (LPA)</div></div></div></div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="mb-1">Application funnel</h5>
+    <p class="text-muted small">How far applications have progressed, based on their current status. Rejected applications ({{ funnel.rejected }}) are counted separately.</p>
+    {% if funnel.total %}
+      {% for s in funnel.stages %}
+        <div class="d-flex align-items-center mb-2">
+          <div style="width: 110px;">{{ s.label }}</div>
+          <div class="progress flex-grow-1" style="height: 26px;">
+            <div class="progress-bar {% if forloop.last %}bg-success{% endif %}" role="progressbar" style="width: {{ s.width }}%"></div>
+          </div>
+          <div class="ms-3 text-nowrap" style="width: 170px;">
+            <strong>{{ s.count }}</strong>
+            {% if s.of_previous is not None %}<span class="small text-muted">({{ s.of_previous }}% of previous)</span>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="text-muted">No applications yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="mb-3">Branch-wise placement</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Branch</th><th class="text-center">Students</th><th class="text-center">Applied</th><th class="text-center">Placed</th><th style="width: 35%;">Placement rate</th></tr></thead>
+        <tbody>
+        {% for b in branches %}
+          <tr>
+            <td>{{ b.name }}<div class="small text-muted">{{ b.branch }}</div></td>
+            <td class="text-center">{{ b.students }}</td>
+            <td class="text-center">{{ b.applied }}</td>
+            <td class="text-center">{{ b.placed }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="progress flex-grow-1" style="height: 18px;"><div class="progress-bar bg-success" role="progressbar" style="width: {{ b.rate }}%"></div></div>
+                <span class="ms-2" style="width: 45px;">{{ b.rate }}%</span>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">No students yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">Company-wise results</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Company</th><th class="text-center">Applications</th><th class="text-center">Shortlisted</th><th class="text-center">Offers</th><th style="width: 30%;">Offer rate</th></tr></thead>
+        <tbody>
+        {% for c in companies %}
+          <tr>
+            <td>{{ c.company }}</td>
+            <td class="text-center">{{ c.applications }}</td>
+            <td class="text-center">{{ c.shortlisted }}</td>
+            <td class="text-center">{{ c.offers }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="progress flex-grow-1" style="height: 18px;"><div class="progress-bar" role="progressbar" style="width: {{ c.rate }}%"></div></div>
+                <span class="ms-2" style="width: 45px;">{{ c.rate }}%</span>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">No applications yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
